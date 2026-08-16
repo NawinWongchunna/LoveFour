@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ถึง โฟร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Charmonman:wght@400;700&family=Mali:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1: #1c1128;
+    --bg-2: #2f1c3f;
+    --bg-3: #472849;
+    --paper: #fbf2e4;
+    --paper-shadow: #e7d3ae;
+    --ink: #4a3244;
+    --ink-soft: #7a5b6e;
+    --rose: #e0607e;
+    --rose-deep: #a83e58;
+    --gold: #d9b477;
+    --gold-soft: #f0dcae;
+    --star: #ffe9c7;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background: radial-gradient(ellipse at 50% -10%, var(--bg-3), var(--bg-2) 45%, var(--bg-1) 100%);
+    font-family:'Mali', sans-serif;
+    color: var(--paper);
+    overflow-x:hidden;
+  }
+
+  .sky{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, var(--star), transparent),
+      radial-gradient(1.5px 1.5px at 80% 10%, var(--star), transparent),
+      radial-gradient(1px 1px at 60% 30%, var(--star), transparent),
+      radial-gradient(2px 2px at 25% 65%, var(--star), transparent),
+      radial-gradient(1px 1px at 90% 60%, var(--star), transparent),
+      radial-gradient(1.5px 1.5px at 45% 80%, var(--star), transparent),
+      radial-gradient(1px 1px at 70% 85%, var(--star), transparent),
+      radial-gradient(1.5px 1.5px at 15% 90%, var(--star), transparent);
+    opacity:.7;
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{ from{opacity:.45;} to{opacity:.85;} }
+
+  .petals{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+  .petal{
+    position:absolute; top:-5%;
+    width:10px; height:10px;
+    background: var(--rose);
+    border-radius: 0 60% 0 60%;
+    opacity:.55;
+    animation: fall linear infinite;
+  }
+  .petal:nth-child(odd){ background: var(--gold-soft); border-radius:60% 0 60% 0; }
+  @keyframes fall{
+    0%{ transform: translateY(-10vh) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.6; }
+    100%{ transform: translateY(110vh) translateX(40px) rotate(300deg); opacity:0; }
+  }
+
+  main{
+    position:relative; z-index:2;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 8vh 20px 10vh;
+    text-align:center;
+  }
+
+  .eyebrow{
+    letter-spacing:.35em;
+    font-size:.72rem;
+    color: var(--gold-soft);
+    text-transform:uppercase;
+    margin-bottom: 14px;
+    opacity:.8;
+  }
+
+  h1{
+    font-family:'Charmonman', cursive;
+    font-weight:700;
+    font-size: clamp(2.4rem, 8vw, 4.2rem);
+    margin: 0 0 6px;
+    color: var(--gold-soft);
+    text-shadow: 0 0 24px rgba(217,180,119,.35);
+  }
+
+  .sub{
+    font-size: clamp(.95rem, 2.5vw, 1.1rem);
+    color: #e7d9e2;
+    margin: 0 0 48px;
+    opacity:.85;
+  }
+
+  /* ===== Envelope ===== */
+  .stage{
+    perspective: 1400px;
+    width: min(360px, 84vw);
+  }
+
+  .envelope{
+    position:relative;
+    width:100%;
+    aspect-ratio: 3 / 2;
+    cursor:pointer;
+    transform-style: preserve-3d;
+  }
+
+  .env-back{
+    position:absolute; inset:0;
+    background: linear-gradient(160deg, #3a2140, #2a1633);
+    border-radius: 10px;
+    box-shadow: 0 25px 60px -15px rgba(0,0,0,.65);
+  }
+
+  .letter{
+    position:absolute;
+    left:6%; right:6%; bottom:6%;
+    max-height:34%;
+    background: var(--paper);
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35);
+    transform: translateY(6%);
+    transition: transform 1s cubic-bezier(.2,.8,.25,1), max-height .9s cubic-bezier(.2,.8,.25,1);
+    z-index:2;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding: 22px 18px;
+    overflow:hidden;
+  }
+
+  .envelope.open .letter{
+    max-height: 480px;
+    overflow-y:auto;
+    z-index:10;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .letter p{
+    font-family:'Mali', sans-serif;
+    color: var(--ink);
+    font-size: clamp(.8rem, 2.4vw, .92rem);
+    line-height:1.85;
+    text-align: left;
+    margin:0;
+    opacity:0;
+    transition: opacity .8s ease .5s;
+  }
+
+  .env-front{
+    position:absolute; left:0; right:0; bottom:0; height:62%;
+    background: linear-gradient(160deg, #4a2650, #33193c);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    z-index:3;
+  }
+  .env-front::before{
+    content:"";
+    position:absolute; inset:0;
+    background: linear-gradient(200deg, rgba(255,255,255,.06), transparent 60%);
+  }
+  .env-side-l, .env-side-r{
+    position:absolute; bottom:0; width:52%; height:62%;
+    background: linear-gradient(160deg, #3f2148, #2a1633);
+    z-index:3;
+  }
+  .env-side-l{ left:0; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+  .env-side-r{ right:0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+  .env-flap{
+    position:absolute; top:0; left:0; right:0; height:52%;
+    background: linear-gradient(200deg, #5a3163, #3a2140);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform 1s cubic-bezier(.2,.8,.25,1), z-index 0s .5s;
+    backface-visibility: hidden;
+    z-index:4;
+    box-shadow: 0 10px 15px -8px rgba(0,0,0,.4);
+  }
+
+  .envelope.open .env-flap{ z-index:1; }
+
+  .seal{
+    position:absolute; top:38%; left:50%;
+    width: 46px; height:46px;
+    background: radial-gradient(circle at 35% 30%, #e88099, var(--rose-deep) 70%);
+    border-radius:50%;
+    transform: translate(-50%,-50%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 -3px 6px rgba(0,0,0,.25);
+    z-index:5;
+    transition: transform .4s ease, opacity .6s ease;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  .seal svg{ width:20px; height:20px; fill:var(--gold-soft); }
+
+  @keyframes pulse{
+    0%,100%{ box-shadow: 0 4px 10px rgba(0,0,0,.4), 0 0 0 0 rgba(224,96,126,.5); }
+    50%{ box-shadow: 0 4px 10px rgba(0,0,0,.4), 0 0 0 10px rgba(224,96,126,0); }
+  }
+
+  .hint{
+    margin-top: 26px;
+    font-size:.85rem;
+    color: var(--gold-soft);
+    opacity:.75;
+    letter-spacing:.05em;
+  }
+
+  /* opened state */
+  .envelope.open .env-flap{ transform: rotateX(180deg); }
+  .envelope.open .seal{ opacity:0; transform: translate(-50%,-50%) scale(.4); }
+  .envelope.open .letter{ transform: translateY(-40%); }
+  .envelope.open .letter p{ opacity:1; }
+  .envelope.open{ cursor:default; }
+
+  .letter-name{
+    font-family:'Charmonman', cursive;
+    font-size:1.3em;
+    color: var(--rose-deep);
+    font-weight:700;
+  }
+
+  .again{
+    margin-top: 34px;
+    background:none;
+    border: 1px solid rgba(240,220,174,.4);
+    color: var(--gold-soft);
+    font-family:'Mali', sans-serif;
+    font-size:.85rem;
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .6s ease .8s, background .3s ease, transform .3s ease;
+  }
+  .again:hover{ background: rgba(240,220,174,.1); transform: translateY(-2px); }
+  .envelope.open ~ .again{ opacity:1; pointer-events:auto; }
+
+  footer{
+    position:relative; z-index:2;
+    text-align:center;
+    padding: 10px 20px 30px;
+    font-size:.75rem;
+    color: rgba(240,220,174,.4);
+    letter-spacing:.08em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sky{ animation:none; }
+    .petal{ animation:none; display:none; }
+    .seal{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<div class="petals" id="petals"></div>
+
+<main>
+  <div class="eyebrow">จดหมายจากใจ</div>
+  <h1>ถึง พี่โฟร์</h1>
+  <p class="sub">มีบางอย่างอยากบอก... แตะที่ตราผนึกเพื่อเปิดจดหมาย</p>
+
+  <div class="stage">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="letter">
+        <p>
+          ถึง <span class="letter-name">พี่โฟร์</span>,<br><br>
+          ขอบคุณมากน้า ที่เข้ามาในชีวิต
+          ไม่งั้นวันนี้คงนั่งเหงาคนเดียวอยู่อยากเป็นแฟนตัวจริงแล้วขอซักทีเถอะ<br><br>
+          อยู่ด้วยกันไปนาน ๆ น้า 🤍<br><br>
+          จุ๊บๆๆ 😘😘
+        </p>
+      </div>
+      <div class="env-front"></div>
+      <div class="env-side-l"></div>
+      <div class="env-side-r"></div>
+      <div class="env-flap">
+        <div class="seal">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.1C.4 8.6 2 5 5.6 5c2 0 3.4 1 4.4 2.4C11 6 12.4 5 14.4 5 18 5 19.6 8.6 22 11.9 19.5 16.1 12 21 12 21z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="again" id="again">เปิดอ่านอีกครั้ง</button>
+</main>
+
+<footer>made with love, for โฟร์</footer>
+
+<script>
+  // falling petals
+  const petalWrap = document.getElementById('petals');
+  const N = 18;
+  for(let i=0;i<N;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const left = Math.random()*100;
+    const dur = 9 + Math.random()*9;
+    const delay = Math.random()*12;
+    const size = 6 + Math.random()*8;
+    p.style.left = left+'vw';
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.animationDuration = dur+'s';
+    p.style.animationDelay = delay+'s';
+    petalWrap.appendChild(p);
+  }
+
+  const envelope = document.getElementById('envelope');
+  const again = document.getElementById('again');
+
+  envelope.addEventListener('click', () => {
+    envelope.classList.add('open');
+  });
+
+  again.addEventListener('click', (e) => {
+    e.stopPropagation();
+    envelope.classList.remove('open');
+  });
+</script>
+
+</body>
+</html>
